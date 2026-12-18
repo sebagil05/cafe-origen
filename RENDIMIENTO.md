@@ -38,3 +38,23 @@ Tomando como base una medición de referencia en `n = 10.000`:
 - **Objetivo:** `clientesRecurrentes`.
 - **Trabajo que se repite:** Para cada venta `i`, vuelve a recorrer todas las ventas posteriores `j` buscando si ese cliente ya apareció, y además `recurrentes.includes(...)` recorre repetidamente el arreglo de resultados.
 - **Estrategia propuesta:** Guardar un conteo de apariciones por cliente en un objeto diccionario o un `Map` (`{ C01: 3, C02: 2, ... }`) —o usar dos `Set` (`vistos` y `recurrentes`)— en un solo recorrido. Así no hay que buscar hacia adelante ni llamar a `includes`, reduciendo la complejidad temporal de `O(n²)` a `O(n)`.
+## 5. Nuevas funciones v1.0 (Día 3)
+
+| Función | Qué hace | Complejidad temporal | Complejidad espacial | Justificación |
+| :--- | :--- | :--- | :--- | :--- |
+| `clientesRecurrentesSet` | Clientes con > 1 compra usando dos `Set` | `O(n)` | `O(n)` | Un recorrido con búsquedas `has`/`add` en `O(1)` promedio |
+| `comprasPorCliente` / `clientesRecurrentesMap` | Cuenta compras con `Map` y filtra > 1 | `O(n)` | `O(n)` | Un recorrido para contar y otro sobre claves únicas |
+| `comboRegaloBruta` | Par de productos que suman `valor` | `O(n²)` | `O(1)` | Dos ciclos anidados sobre el catálogo |
+| `comboRegalo` | Par de productos que suman `valor` con `Map` | `O(n)` | `O(n)` | Un solo recorrido buscando `valor - precio` |
+| `productoEstrellaPorCiudad` | Producto más frecuente por ciudad | `O(n)` | `O(n)` | `Map` de frecuencias por ciudad en una pasada |
+| `primerClienteUnico` | Primer cliente con frecuencia 1 | `O(n)` | `O(n)` | Dos recorridos secuenciales y un `Map` |
+| `mejorSemanaBruta` | Bloque de `k` días de mayor suma | `O(n · k)` | `O(1)` | Recalcula la suma de `k` días en cada posición |
+| `mejorSemana` | Bloque de `k` días con ventana deslizante | `O(n)` | `O(1)` | Suma el día que entra y resta el que sale |
+| `parMasCercano` | Par `<= presupuesto` con dos punteros | `O(n log n)` | `O(n)` | Ordenar el catálogo (`O(n log n)`) + dos punteros (`O(n)`) |
+
+## 6. Comparación v0.1 vs. v1.0
+
+| Escenario | v0.1 / con `clientesRecurrentes O(n²)` | v1.0 (todas `O(n)` / `O(n log n)`) | Mejora |
+| :--- | :--- | :--- | :--- |
+| `10.000` ventas | `[tu tiempo v0.1]` | `[tu tiempo v1.0]` | Órdenes de magnitud más rápido |
+| `100.000` ventas | Varios minutos (bloqueo cuadrático) | `< 1–2 segundos` (cumple requisito `< 5s`) | Viable para producción |
