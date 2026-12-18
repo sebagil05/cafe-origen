@@ -9,6 +9,13 @@ const {
   unidadesPorProducto,
   topProductosPorValor,
   ventasDelDia,
+  primeraVenta,
+  totalVendidoCont,
+  ventaMayorCont,
+  totalPorCiudadCont,
+  clientesRecurrentes,
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
 } = require("./analitica");
 
 function formatoCOP(valor) {
