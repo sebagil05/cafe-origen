@@ -107,3 +107,38 @@
 - **Prueba realizada:** `ticketPromedio([])` en `src/verificar.js` y `imprimirResumenDia("2026-09-10")` en `src/reporte.js`.
 - **Causa:** Falta de guarda antes de dividir entre la cantidad de ventas válidas.
 - **Corrección:** Se agregó `if (validas === 0) return 0;` en `ticketPromedio`.
+---
+
+## 7. Predicciones y análisis de crecimiento (MiniReto 5)
+
+- **Predicción previa:** Si `n` se multiplica por 10:
+  - `primeraVenta` debería mantenerse igual (1 operación).
+  - `totalVendido`, `ventaMayor` y `totalPorCiudad` deberían multiplicar sus operaciones por **10**.
+- **Comparación con resultados:** Los resultados de `src/medir.js` confirmaron que `primeraVenta` se mantiene constante en `1` (`O(1)`), mientras que las tres funciones con ciclo pasan de `100` → `1.000` → `10.000` → `100.000` operaciones (`O(n)`).
+
+## 8. Traza y diagnóstico de `clientesRecurrentes` (MiniReto 6)
+
+### Traza con 5 ventas (`[i, j]`)
+- `i = 0`: compara con `j = 1, 2, 3, 4` (**4** comparaciones).
+- `i = 1`: compara con `j = 2, 3, 4` (**3** comparaciones).
+- `i = 2`: compara con `j = 3, 4` (**2** comparaciones).
+- `i = 3`: compara con `j = 4` (**1** comparación).
+- Total: `4 + 3 + 2 + 1 = 10` comparaciones.
+- **Generalización:** Para `n` ventas, hace $n(n - 1) / 2$ comparaciones de pares (`O(n²)`).
+
+### Costo oculto de `recurrentes.includes`
+`includes` recorre linealmente el arreglo `recurrentes`. En el peor caso (cuando hay muchos clientes recurrentes, proporcionales a `n`), esa búsqueda añade otro factor lineal dentro de los dos ciclos, elevando el peor caso teórico a **`O(n³)`**.
+
+### Conclusión para la gerente (sin tecnicismos)
+El reporte se vuelve lento porque, para saber si un cliente compró más de una vez, el programa actual compara **cada factura contra todas las demás** una y otra vez. Si el historial crece al doble, el trabajo se multiplica por cuatro; con el volumen de todo un año, el tiempo se dispara de segundos a varios minutos.
+
+## 9. Tiempo, memoria y cadenas de métodos (MiniReto 7)
+
+- **`totalCiudadCadena`:** hace **4 recorridos** (`map`, `filter`, `map`, `reduce`) y crea **3 arreglos intermedios**. Complejidad: `O(n)` en tiempo (`O(4n)` se simplifica eliminando la constante `4`) y `O(n)` en espacio.
+- **`totalCiudadUnaPasada`:** hace **1 recorrido** (`for...of`) y crea **0 arreglos intermedios**. Complejidad: `O(n)` en tiempo y `O(1)` en espacio.
+- **Por qué `O(4n)` es `O(n)`:** En notación Big O importa la *tasa de crecimiento* cuando `n` es grande, no el factor constante. Multiplicar por 4 no cambia la forma lineal de la curva.
+- **Decisión final:** Se deja **`totalCiudadUnaPasada`** en el motor porque ahorra memoria en un servidor limitado y evita pasadas innecesarias, manteniendo el código claro y fácil de leer.
+
+## 10. Revisión de compañero (MiniReto 8)
+- **Observación:** Confirmar que `totalPorCiudad` tiene espacio `O(c)` (número de ciudades distintas), que en la práctica es constante si la lista de ciudades es fija, a diferencia de `ventasDelDia` que puede crecer hasta `O(n)`.
+- **Respuesta:** Se ajustó la tabla en `RENDIMIENTO.md` para reflejar explícitamente la diferencia entre espacio proporcional a los registros (`O(n)`) y proporcional a los grupos únicos (`O(c)` / `O(p)`).
