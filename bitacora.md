@@ -142,3 +142,36 @@ El reporte se vuelve lento porque, para saber si un cliente compró más de una 
 ## 10. Revisión de compañero (MiniReto 8)
 - **Observación:** Confirmar que `totalPorCiudad` tiene espacio `O(c)` (número de ciudades distintas), que en la práctica es constante si la lista de ciudades es fija, a diferencia de `ventasDelDia` que puede crecer hasta `O(n)`.
 - **Respuesta:** Se ajustó la tabla en `RENDIMIENTO.md` para reflejar explícitamente la diferencia entre espacio proporcional a los registros (`O(n)`) y proporcional a los grupos únicos (`O(c)` / `O(p)`).
+---
+
+## 11. Método de resolución — `clientesRecurrentes` (MiniReto 9)
+1. **Entender:** Entrada: arreglo de `ventas`. Salida: lista única de clientes con más de una compra. Restricción: `< 1s` con `100.000` ventas.
+2. **Ejemplos:** Arreglo vacío `[]` -> `[]`; un cliente que compra 1 vez -> `[]`; datos del Día 1 -> `["C01", "C02", "C03"]`.
+3. **Fuerza bruta:** Dos ciclos anidados + `includes` -> `O(n²)` (peor caso `O(n³)`).
+4. **Optimización:** Usar `Set` (`vistos`, `recurrentes`) o `Map` (frecuencias) con búsqueda `O(1)` promedio.
+5. **Implementación y prueba:** Ver `clientesRecurrentesSet` y `clientesRecurrentesMap` en `src/analitica.js` y `src/probar_dia3.js`.
+6. **Intercambio tiempo vs. memoria:** Pasamos de tiempo cuadrático a lineal `O(n)` a cambio de memoria adicional `O(n)` para almacenar los clientes vistos.
+
+## 12. Trazas de los MiniRetos 10 y 11
+
+### Traza `comboRegalo(catalogo, 87000)`
+1. `Origen Nariño 250 g (26.000)`: busca `61.000` -> no está. Guarda `26000`.
+2. `Origen Huila 500 g (42.000)`: busca `45.000` -> no está. Guarda `42000`.
+3. `Origen Sierra 500 g (45.000)`: busca `42.000` -> **SÍ está**. Retorna `[Origen Huila 500 g, Origen Sierra 500 g]`.
+
+### Ventana deslizante `mejorSemana(ventasDiarias, 7)` (primeras 3 posiciones)
+- **Ventana 1 (días 1–7):** `320+410+280+390+510+620+700 = 3230`
+- **Ventana 2 (días 2–8):** `3230 - 320 + 300 = 3210`
+- **Ventana 3 (días 3–9):** `3210 - 410 + 290 = 3090`
+
+### Dos punteros `parMasCercano(catalogo, 100000)`
+Catálogo ordenado: `[18k, 26k, 35k, 42k, 45k, 79k, 95k, 120k]`.
+- `izq=0 (18k), der=7 (120k)`: suma `138k > 100k` -> mueve `der` a la izquierda.
+- `izq=0 (18k), der=6 (95k)`: suma `113k > 100k` -> mueve `der` a la izquierda.
+- `izq=0 (18k), der=5 (79k)`: suma `97k <= 100k` -> guarda mejor par (`97k`), mueve `izq` a la derecha.
+- Continúa hasta cruzar punteros (`izq >= der`). El mejor par sin superar `100.000` es `Filtros de papel x100 (18.000) + Origen Huila 1 kg (79.000) = $97.000`.
+
+## 13. Cierre de la semana (12 MiniRetos)
+- **Día 1 (1–4):** Base funcional (`datos.js`, ciclos, métodos, reporte v0.1 y depuración).
+- **Día 2 (5–8):** Evidencia de rendimiento (`generador.js`, `medir.js`, diagnóstico `O(n²)`, análisis espacial y `RENDIMIENTO.md`).
+- **Día 3 (9–12):** Optimización y lanzamiento (`Set`/`Map`, complementos y frecuencias, ventana deslizante, dos punteros y `reporte.js` v1.0).

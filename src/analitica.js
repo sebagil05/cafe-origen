@@ -199,6 +199,192 @@ function totalCiudadUnaPasada(ventas, ciudad) {
     }
     return total;
 }
+// ================= MINI RETO 9: CLIENTES RECURRENTES O(n) =================
+
+function clientesRecurrentesSet(ventas) {
+  const vistos = new Set();
+  const recurrentes = new Set();
+
+  for (const venta of ventas) {
+    if (vistos.has(venta.cliente)) {
+      recurrentes.add(venta.cliente);
+    } else {
+      vistos.add(venta.cliente);
+    }
+  }
+
+  return [...recurrentes];
+}
+
+function comprasPorCliente(ventas) {
+  const conteo = new Map();
+  for (const venta of ventas) {
+    conteo.set(venta.cliente, (conteo.get(venta.cliente) || 0) + 1);
+  }
+  return conteo;
+}
+
+function clientesRecurrentesMap(ventas) {
+  const conteo = comprasPorCliente(ventas);
+  const recurrentes = [];
+
+  for (const [cliente, total] of conteo.entries()) {
+    if (total > 1) {
+      recurrentes.push(cliente);
+    }
+  }
+
+  return recurrentes;
+}
+
+// ================= MINI RETO 10: COMBOS Y FRECUENCIAS =================
+
+// Fuerza bruta: O(n²)
+function comboRegaloBruta(catalogo, valor) {
+  for (let i = 0; i < catalogo.length; i++) {
+    for (let j = i + 1; j < catalogo.length; j++) {
+      if (catalogo[i].precio + catalogo[j].precio === valor) {
+        return [catalogo[i], catalogo[j]];
+      }
+    }
+  }
+  return null;
+}
+
+// Optimizada con Map (un solo recorrido): O(n)
+function comboRegalo(catalogo, valor) {
+  const vistos = new Map();
+
+  for (const item of catalogo) {
+    const complemento = valor - item.precio;
+    if (vistos.has(complemento)) {
+      return [vistos.get(complemento), item];
+    }
+    vistos.set(item.precio, item);
+  }
+
+  return null;
+}
+
+// Producto estrella por ciudad (en caso de empate, se conserva el primero que alcanzó el máximo)
+function productoEstrellaPorCiudad(ventas) {
+  const frecuenciasPorCiudad = new Map();
+
+  for (const venta of ventas) {
+    const ciudad = formatearCiudad(venta.ciudad);
+    if (!frecuenciasPorCiudad.has(ciudad)) {
+      frecuenciasPorCiudad.set(ciudad, new Map());
+    }
+    const conteoProd = frecuenciasPorCiudad.get(ciudad);
+    conteoProd.set(venta.producto, (conteoProd.get(venta.producto) || 0) + 1);
+  }
+
+  const resultado = {};
+  for (const [ciudad, conteoProd] of frecuenciasPorCiudad.entries()) {
+    let estrella = null;
+    let maxApariciones = 0;
+
+    for (const [producto, apariciones] of conteoProd.entries()) {
+      if (apariciones > maxApariciones) {
+        maxApariciones = apariciones;
+        estrella = { producto, apariciones };
+      }
+    }
+    resultado[ciudad] = estrella;
+  }
+
+  return resultado;
+}
+
+// Primer cliente en orden de aparición con exactamente 1 compra: O(n)
+function primerClienteUnico(ventas) {
+  const conteo = new Map();
+
+  for (const venta of ventas) {
+    conteo.set(venta.cliente, (conteo.get(venta.cliente) || 0) + 1);
+  }
+
+  for (const venta of ventas) {
+    if (conteo.get(venta.cliente) === 1) {
+      return venta.cliente;
+    }
+  }
+
+  return null;
+}
+
+// ================= MINI RETO 11: VENTANA DESLIZANTE Y DOS PUNTEROS =================
+
+// Fuerza bruta: O(n * k)
+function mejorSemanaBruta(dias, k = 7) {
+  if (dias.length < k || k <= 0) return null;
+
+  let maxTotal = -Infinity;
+  let diaInicio = 0;
+
+  for (let i = 0; i <= dias.length - k; i++) {
+    let suma = 0;
+    for (let j = i; j < i + k; j++) {
+      suma += dias[j];
+    }
+    if (suma > maxTotal) {
+      maxTotal = suma;
+      diaInicio = i;
+    }
+  }
+
+  return { diaInicio: diaInicio + 1, total: maxTotal };
+}
+
+// Ventana deslizante: O(n)
+function mejorSemana(dias, k = 7) {
+  if (dias.length < k || k <= 0) return null;
+
+  let sumaVentana = 0;
+  for (let i = 0; i < k; i++) {
+    sumaVentana += dias[i];
+  }
+
+  let maxTotal = sumaVentana;
+  let diaInicio = 0;
+
+  for (let i = k; i < dias.length; i++) {
+    sumaVentana += dias[i] - dias[i - k];
+    if (sumaVentana > maxTotal) {
+      maxTotal = sumaVentana;
+      diaInicio = i - k + 1;
+    }
+  }
+
+  return { diaInicio: diaInicio + 1, total: maxTotal };
+}
+
+// Dos punteros sobre arreglo ordenado: O(n log n) por el ordenamiento
+function parMasCercano(catalogo, presupuesto) {
+  if (catalogo.length < 2) return null;
+
+  const ordenados = [...catalogo].sort((a, b) => a.precio - b.precio);
+  let izq = 0;
+  let der = ordenados.length - 1;
+  let mejorPar = null;
+  let mejorSuma = -1;
+
+  while (izq < der) {
+    const suma = ordenados[izq].precio + ordenados[der].precio;
+
+    if (suma <= presupuesto) {
+      if (suma > mejorSuma) {
+        mejorSuma = suma;
+        mejorPar = [ordenados[izq], ordenados[der]];
+      }
+      izq += 1;
+    } else {
+      der -= 1;
+    }
+  }
+
+  return mejorPar ? { productos: mejorPar, total: mejorSuma } : null;
+}
 
 module.exports = {
     valorVenta,
@@ -221,4 +407,14 @@ module.exports = {
     clientesRecurrentes,
     totalCiudadCadena,
     totalCiudadUnaPasada,
+    clientesRecurrentesSet,
+    comprasPorCliente,
+    clientesRecurrentesMap,
+    comboRegaloBruta,
+    comboRegalo,
+    productoEstrellaPorCiudad,
+    primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano,
 };
